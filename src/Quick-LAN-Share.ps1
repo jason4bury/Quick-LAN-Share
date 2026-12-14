@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Quick LAN Share - Share a folder with the phones on your Wi-Fi: they open a web page and download from it.
+    Quick LAN Share - Share a folder with the phones, tablets and computers on your home network: they open a web page and download from it.
 
 .DESCRIPTION
     PowerShell/WPF tool for sharing folders as a simple web page on the home network.
@@ -661,9 +661,9 @@ namespace QuickLanShare
         }
     }
 
-    // The web server for the phones: home network only, read-only, no admin rights or URL reservations
+    // The web server for the other devices: home network only, read-only, no admin rights or URL reservations
     // needed (a TcpListener, not HttpListener). Each request is handled on the thread pool, so several
-    // phones can download at once. What happens is put in Events for the app to show.
+    // devices can download at once. What happens is put in Events for the app to show.
     public class ShareServer
     {
         TcpListener listener;
@@ -1703,27 +1703,28 @@ function Show-About {
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
 WHAT IT DOES
-Quick LAN Share lets the phones, tablets and other computers on your home Wi-Fi get files from this PC. Pick the folders to share and press Start sharing. On the phone, scan the QR code with the camera (or type the address into the web browser) and a simple page of the folders opens. Tap a file to open it (pictures, videos, music and PDFs open on the phone) or press Download to save it.
-Nothing needs installing on the phone, and nothing is uploaded to the internet: the files go straight from the PC to the phone over your Wi-Fi.
+Quick LAN Share lets the phones, tablets and other computers on your home network get files from this PC. Pick the folders to share and press Start sharing. On a phone or tablet, scan the QR code with the camera; on a computer, type the address into the web browser (or type the address into the web browser) and a simple page of the folders opens. Tap a file to open it (pictures, videos, music and PDFs open on the phone) or press Download to save it.
+Nothing needs installing on the other device, and nothing is uploaded to the internet: the files go straight from the PC to the device over your home network.
 
 WHAT'S SHARED
 Only the folders on the Shared folders list, and everything in them, including folders inside them. Hidden and system files are left out. Sharing is read-only: nothing on the PC can be changed, added or deleted from the page.
-Add folder... adds one; Remove folder takes the selected one off the list (the folder itself isn't touched). Name on the page is what the phones see, so a folder can be shown as "Holiday photos" instead of its real name.
+Add folder... adds one; Remove folder takes the selected one off the list (the folder itself isn't touched). Name on the page is what the other devices see, so a folder can be shown as "Holiday photos" instead of its real name.
 
 WHO CAN OPEN THE PAGE
-Only devices on your home network: the PC doesn't answer anything from the internet. Ask for a PIN adds a PIN that has to be typed on the phone first (once per visit). After five wrong PINs a device has to wait ten minutes.
+Only devices on your home network: the PC doesn't answer anything from the internet. Ask for a PIN adds a PIN that has to be typed on the other device first (once per visit). After five wrong PINs a device has to wait ten minutes.
 Sharing stops when you press Stop sharing or close the app. Stop by itself stops it after the time you pick.
 
-THE PHONE CAN'T OPEN THE PAGE?
-The phone must be on the same Wi-Fi as the PC (not on mobile data, and not on a guest Wi-Fi).
+THE PAGE WON'T OPEN ON THE OTHER DEVICE?
+The phone, tablet or computer must be on the same home network as this PC (not on mobile data, and not on a guest Wi-Fi). A VPN on either one can also keep it out.
 The first time you share, Windows may ask whether Windows PowerShell can use the network: tick Private networks and press Allow.
-Windows only lets phones in on networks it calls Private. The Network line shows what Windows calls yours; if it says Public, change it in Settings > Network & internet > (your Wi-Fi or Ethernet) > Network profile type > Private network.
-Let phones through the firewall adds a Windows Firewall rule for the port on private networks (Windows asks for permission once). It's only needed if the page still doesn't open.
+Windows only lets other devices in on networks it calls Private. The Network line shows what Windows calls yours; if it says Public, change it in Settings > Network & internet > (your Wi-Fi or Ethernet) > Network profile type > Private network.
+Let devices through the firewall adds a Windows Firewall rule for the port on private networks (Windows asks for permission once). It's only needed if the page still doesn't open.
+If another security program runs the firewall instead of Windows (ESET, Norton, Bitdefender, Kaspersky and others), the Windows rule does nothing: add a rule in that program instead that allows incoming TCP on the port shown under Options (8090 to start with), ideally only from your local network. In ESET: press F5 for Advanced setup, then Network access protection > Firewall > Rules > Edit > Add.
 The page's address uses the PC's address on your network. If you have more than one network (such as Wi-Fi and a cable, or a VPN), pick the right one in the Address box.
 
-THE PAGE ON THE PHONE
+THE PAGE ON THE OTHER DEVICE
 Find in this folder narrows the list as you type. A-Z, Newest and Biggest sort it. In folders with pictures, Pictures shows them as tiles.
-Videos and music play in the phone's browser and can be skipped through. Download saves the file to the phone's Downloads.
+Videos and music play in the device's web browser and can be skipped through. Download saves the file to the device's Downloads folder.
 
 ACTIVITY
 The Activity list shows which device opened the page and what it downloaded. Downloads are also kept in activity.log.
@@ -1776,7 +1777,7 @@ STYLES
       <RadioButton x:Name="StDark" Content="Dark" GroupName="Look" Margin="0,4,22,0"/>
       <RadioButton x:Name="StSystem" Content="The same as Windows" GroupName="Look" Margin="0,4,0,0"/>
     </StackPanel>
-    <TextBlock Text="The look is used the next time the app starts. The page on the phones follows the phone's own light or dark setting." Foreground="{Soft}" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0"/>
+    <TextBlock Text="The look is used the next time the app starts. The page on the other devices follows each device's own light or dark setting." Foreground="{Soft}" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0"/>
     <DockPanel Margin="0,18,0,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
         <Button x:Name="BtnSave" Content="Save" Style="{StaticResource Accent}" MinWidth="90" IsDefault="True"/>
@@ -1833,7 +1834,7 @@ function Get-NetworkLine {
         if (-not $p.Count) { return @{ Text = 'No network connection.'; Tone = 'Bad' } }
         $pub = @($p | Where-Object { $_.NetworkCategory -eq 'Public' })
         $names = ($p | ForEach-Object { "$($_.Name) ($($_.NetworkCategory))" }) -join ', '
-        if ($pub.Count) { return @{ Text = "Network: $names. Windows keeps phones out on Public networks: see Help."; Tone = 'Warn' } }
+        if ($pub.Count) { return @{ Text = "Network: $names. Windows keeps other devices out on Public networks: see Help."; Tone = 'Warn' } }
         return @{ Text = "Network: $names."; Tone = 'Soft' }
     } catch { return @{ Text = "Network: couldn't be read."; Tone = 'Soft' } }
 }
@@ -1847,7 +1848,7 @@ function Test-FirewallRule([int]$Port) {
 function Add-FirewallRule([int]$Port) {
     <# One UAC prompt: a rule that lets devices on private networks reach this port. #>
     $name = Get-FirewallRuleName $Port
-    $cmd = "New-NetFirewallRule -DisplayName '$name' -Description 'Lets phones on the home network open the Quick LAN Share page.' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port -Profile Private,Domain | Out-Null"
+    $cmd = "New-NetFirewallRule -DisplayName '$name' -Description 'Lets phones, tablets and computers on the home network open the Quick LAN Share page.' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port -Profile Private,Domain | Out-Null"
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     try {
         $p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-Command', $cmd) -Verb RunAs -WindowStyle Hidden -PassThru
@@ -1907,7 +1908,7 @@ function Start-Sharing {
     $script:SeenDevices = @{}
     Write-AppLog "Sharing on port ${port}: $(@($script:Settings.Folders | ForEach-Object { $_.Path }) -join '; ')"
     Add-Activity 'Sharing started.'
-    Set-Status "Sharing. Phones on the same Wi-Fi can scan the code." 'Good'
+    Set-Status "Sharing. Phones can scan the code; computers can type the address." 'Good'
     Show-Sharing
 }
 
@@ -2020,7 +2021,7 @@ STYLES
           <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,14">
             <StackPanel>
               <TextBlock Text="Options" FontSize="17" FontWeight="SemiBold"/>
-              <CheckBox x:Name="ChkPin" Content="Ask for a PIN on the phone" Margin="0,12,0,0"/>
+              <CheckBox x:Name="ChkPin" Content="Ask for a PIN on the other device" Margin="0,12,0,0"/>
               <StackPanel x:Name="PinPanel" Orientation="Horizontal" Margin="28,8,0,0">
                 <TextBox x:Name="TxtPinBox" Style="{StaticResource ClearBox}" Width="150" ToolTip="4 to 8 digits"/>
                 <Button x:Name="BtnNewPin" Content="New PIN" Style="{StaticResource Small}" Margin="8,0,0,0"/>
@@ -2033,7 +2034,7 @@ STYLES
               <Border Height="1" Background="{Line}" Margin="0,16,0,12"/>
               <TextBlock x:Name="TxtNetwork" TextWrapping="Wrap" FontSize="12.5"/>
               <TextBlock x:Name="TxtFirewall" TextWrapping="Wrap" FontSize="12.5" Foreground="{Soft}" Margin="0,6,0,0"/>
-              <Button x:Name="BtnFirewall" Content="Let phones through the firewall" Style="{StaticResource Small}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+              <Button x:Name="BtnFirewall" Content="Let devices through the firewall" Style="{StaticResource Small}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
             </StackPanel>
           </Border>
         </Grid>
@@ -2087,16 +2088,16 @@ function Show-Sharing {
     $ui.BtnShare.Content = if ($on) { 'Stop sharing' } else { 'Start sharing' }
     $addr = if ($on) { Get-PageAddress } else { '' }
     if ($on -and $addr) {
-        $ui.TxtHow.Text = "On a phone on the same Wi-Fi, scan the code with the camera, or type $addr into the web browser."
+        $ui.TxtHow.Text = "On a phone or tablet on the same network, scan the code with the camera. On a computer, type $addr into the web browser."
         $ui.ImgQr.Source = New-QrImage $addr
         $ui.QrNone.Visibility = 'Collapsed'
     } else {
-        $ui.TxtHow.Text = if ($on) { 'This PC has no home network address: is it connected?' } else { 'Pick the folders below, then Start sharing. Phones on the same Wi-Fi get a page to download from.' }
+        $ui.TxtHow.Text = if ($on) { 'This PC has no home network address: is it connected?' } else { 'Pick the folders below, then Start sharing. Phones, tablets and computers on the same network get a page to download from.' }
         $ui.ImgQr.Source = $null
         $ui.QrNone.Visibility = 'Visible'
     }
     $pin = $script:Server.Pin
-    $ui.TxtPin.Text = if ($on -and $pin) { "PIN for the phone: $pin" } else { '' }
+    $ui.TxtPin.Text = if ($on -and $pin) { "PIN to type on the other device: $pin" } else { '' }
     $ui.TxtPin.Visibility = if ($ui.TxtPin.Text) { 'Visible' } else { 'Collapsed' }
     $ui.TxtSummary.Text = if ($on) { "Sharing at $addr" } else { "$n folder$(if ($n -ne 1) { 's' }) ready to share" }
     Update-TimeLeft
@@ -2166,7 +2167,7 @@ function Add-SharedFolder {
     $script:Settings.Folders = @($script:Settings.Folders) + @([ordered]@{ Name = (Get-UniqueName $leaf); Path = $path })
     Save-AppSetting; Update-ServerFolders; Show-Folders
     $script:UI.LstFolders.SelectedIndex = @($script:Settings.Folders).Count - 1
-    Set-Status "Added $path$(if ($script:Server.Running) { ': the phones can see it now' })." 'Good'
+    Set-Status "Added $path$(if ($script:Server.Running) { ': the other devices can see it now' })." 'Good'
     Show-Sharing
 }
 
@@ -2242,8 +2243,8 @@ function Show-Network {
     $ui.TxtNetwork.Text = $net.Text; $ui.TxtNetwork.Foreground = Get-Brush $net.Tone
     $port = Get-Port
     if (-not $port) { $ui.TxtFirewall.Text = ''; $ui.BtnFirewall.Visibility = 'Collapsed' }
-    elseif (Test-FirewallRule $port) { $ui.TxtFirewall.Text = "Firewall: a rule lets phones in on port $port."; $ui.BtnFirewall.Visibility = 'Collapsed' }
-    else { $ui.TxtFirewall.Text = "Firewall: no rule for port $port yet. Only needed if phones can't open the page."; $ui.BtnFirewall.Visibility = 'Visible' }
+    elseif (Test-FirewallRule $port) { $ui.TxtFirewall.Text = "Firewall: a Windows rule lets other devices in on port $port."; $ui.BtnFirewall.Visibility = 'Collapsed' }
+    else { $ui.TxtFirewall.Text = "Firewall: no Windows rule for port $port yet. Only needed if other devices can't open the page (another firewall, such as ESET's, needs its own rule: see Help)."; $ui.BtnFirewall.Visibility = 'Visible' }
 }
 
 function Save-Options {
@@ -2348,7 +2349,7 @@ try {
                 $port = Get-Port; if (-not $port) { return }
                 Set-Status 'Windows will ask for permission to add the rule...' 'Soft'
                 $p = Add-FirewallRule $port
-                if ($p) { Set-Status $p 'Bad' } else { Set-Status "Done: phones on your home network can reach port $port." 'Good' }
+                if ($p) { Set-Status $p 'Bad' } else { Set-Status "Done: Windows lets devices on your home network reach port $port." 'Good' }
                 Show-Network
             }
         })
