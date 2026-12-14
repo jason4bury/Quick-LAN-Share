@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with versions numbered
+`<major>.<minor>` and a two-digit minor (v1.00, v1.01 ... v1.10) to match the release folder names.
+
+## [Unreleased]
+
+## [1.00] - 2026-12-14
+First release.
+
+### Added
+- Share folders with the phones, tablets and computers on the home Wi-Fi: Add folder / Remove folder, a name for each on the page, Open folder.
+- Start sharing / Stop sharing, a QR code and the page's address (Copy address, and a choice of address when the PC has more than one network).
+- The page on the phone: shared folders and the folders inside them, find, sort by name, newest or biggest, picture tiles, open or download any file; videos and music can be skipped through; follows the phone's light or dark setting.
+- Safety: read-only, home network only, hidden and system files left out, no way out of the shared folders, an optional PIN (with a wait after five wrong tries).
+- Stop by itself after 15 minutes to 4 hours, Start sharing when the app opens, a port setting.
+- The network's Private/Public setting, and Let phones through the firewall (one Windows permission prompt) when it's needed.
+- Activity: who opened the page and what they downloaded (downloads kept in activity.log).
+- Settings (this app's look), Help and About.

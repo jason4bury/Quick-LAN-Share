@@ -1,0 +1,22 @@
+{
+  "AppName": "Quick LAN Share",
+  "EntryScript": "src\\Quick-LAN-Share.ps1",
+  "Icon": "assets\\Quick-LAN-Share.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for sharing folders as a simple web page on the home network",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Quick-LAN-Share.ps1": "src\\Quick-LAN-Share.ps1",
+      "New-QuickLANShareShortcut.ps1": "src\\New-QuickLANShareShortcut.ps1",
+      "Quick LAN Share.cmd": "release\\Quick LAN Share.cmd",
+      "assets\\Quick-LAN-Share.ico": "assets\\Quick-LAN-Share.ico",
+      "assets\\Quick-LAN-Share.png": "assets\\Quick-LAN-Share.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE",
+      "THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md"
+    },
+    "Shortcut": "New-QuickLANShareShortcut.ps1"
+  }
+}
