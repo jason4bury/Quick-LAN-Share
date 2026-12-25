@@ -35,7 +35,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Quick LAN Share v<version>".
 $script:AppName     = 'Quick LAN Share'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for sharing folders as a simple web page on the home network'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Quick-LAN-Share'
@@ -1708,10 +1708,10 @@ Nothing needs installing on the other device, and nothing is uploaded to the int
 
 WHAT'S SHARED
 Only the folders on the Shared folders list, and everything in them, including folders inside them. Hidden and system files are left out. Sharing is read-only: nothing on the PC can be changed, added or deleted from the page.
-Add folder... adds one; Remove folder takes the selected one off the list (the folder itself isn't touched). Name on the page is what the other devices see, so a folder can be shown as "Holiday photos" instead of its real name.
+Add folder... adds one; Remove folder takes the selected one off the list (the folder itself isn't touched). Name on the page is what the other devices see, so a folder can be shown as "Holiday photos" instead of its real name. Open folder opens the selected folder in File Explorer.
 
 WHO CAN OPEN THE PAGE
-Only devices on your home network: the PC doesn't answer anything from the internet. Ask for a PIN adds a PIN that has to be typed on the other device first (once per visit). After five wrong PINs a device has to wait ten minutes.
+Only devices on your home network: the PC doesn't answer anything from the internet. Ask for a PIN on the other device adds a PIN that has to be typed on the other device first (once per visit). Type your own PIN of 4 to 8 digits, or press New PIN for a random 4-digit one. After five wrong PINs a device has to wait ten minutes.
 Sharing stops when you press Stop sharing or close the app. Stop by itself stops it after the time you pick.
 
 THE PAGE WON'T OPEN ON THE OTHER DEVICE?
@@ -1720,14 +1720,14 @@ The first time you share, Windows may ask whether Windows PowerShell can use the
 Windows only lets other devices in on networks it calls Private. The Network line shows what Windows calls yours; if it says Public, change it in Settings > Network & internet > (your Wi-Fi or Ethernet) > Network profile type > Private network.
 Let devices through the firewall adds a Windows Firewall rule for the port on private networks (Windows asks for permission once). It's only needed if the page still doesn't open.
 If another security program runs the firewall instead of Windows (ESET, Norton, Bitdefender, Kaspersky and others), the Windows rule does nothing: add a rule in that program instead that allows incoming TCP on the port shown under Options (8090 to start with), ideally only from your local network. In ESET: press F5 for Advanced setup, then Network access protection > Firewall > Rules > Edit > Add.
-The page's address uses the PC's address on your network. If you have more than one network (such as Wi-Fi and a cable, or a VPN), pick the right one in the Address box.
+The page's address uses the PC's address on your network. If you have more than one network (such as Wi-Fi and a cable, or a VPN), pick the right one in the Address box. Copy address copies the page's address, so you can paste it into a message or another device.
 
 THE PAGE ON THE OTHER DEVICE
 Find in this folder narrows the list as you type. A-Z, Newest and Biggest sort it. In folders with pictures, Pictures shows them as tiles.
 Videos and music play in the device's web browser and can be skipped through. Download saves the file to the device's Downloads folder.
 
 ACTIVITY
-The Activity list shows which device opened the page and what it downloaded. Downloads are also kept in activity.log.
+The Activity list shows which device opened the page and what it downloaded. Downloads are also kept in activity.log. Clear list empties the Activity list on the screen; activity.log is kept.
 
 SETTINGS
 Settings has this app's own look (Light, Dark or the same as Windows; used from the next start). Everything else is on the main window and is saved as you change it.
