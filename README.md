@@ -6,7 +6,7 @@
 
 Share a folder with the phones, tablets and computers on your home network: they open a web page and download from it.
 
-![Version](https://img.shields.io/badge/version-v1.01-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Quick-LAN-Share)
+![Version](https://img.shields.io/badge/version-v1.02-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Quick-LAN-Share)
 
 ## ✨ Features
 
@@ -32,7 +32,7 @@ Quick LAN Share is a PowerShell/WPF tool that shares folders from your PC as a s
 
 ## 📦 Installation
 
-1. Download `Quick-LAN-Share-v1.01.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Quick-LAN-Share-v1.02.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Quick LAN Share.cmd** in the unzipped folder. It makes a **Quick LAN Share** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed, except a firewall rule if you press **Let devices through the firewall**. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.

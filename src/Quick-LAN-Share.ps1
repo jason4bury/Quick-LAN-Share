@@ -35,7 +35,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Quick LAN Share v<version>".
 $script:AppName     = 'Quick LAN Share'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for sharing folders as a simple web page on the home network'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Quick-LAN-Share'
@@ -141,7 +141,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # deliberate: the Windows light/dark setting cannot be read, so the light look
         }
         default { return $false }
     }
@@ -697,7 +697,7 @@ namespace QuickLanShare
                 for (int i = 0; i < folderPaths.Length; i++)
                 {
                     string p = folderPaths[i];
-                    try { p = Path.GetFullPath(p); } catch { }
+                    try { p = Path.GetFullPath(p); } catch { /* deliberate: an odd path is kept as written */ }
                     paths[i] = p.TrimEnd('\\');
                     if (paths[i].Length == 2 && paths[i][1] == ':') paths[i] += "\\";   // a whole drive, such as D:\
                 }
@@ -726,7 +726,7 @@ namespace QuickLanShare
         public void Stop()
         {
             running = false;
-            try { if (listener != null) listener.Stop(); } catch { }
+            try { if (listener != null) listener.Stop(); } catch { /* best effort: the listener may already be stopped */ }
             listener = null;
             lock (gate) sessions.Clear();
         }
@@ -839,7 +839,7 @@ namespace QuickLanShare
                     }
                     Route(s, r);
                 }
-                catch { }
+                catch { /* deliberate: the browser hung up mid-request, so there is nothing to answer */ }
             }
         }
 
@@ -1842,7 +1842,7 @@ function Get-NetworkLine {
 function Get-FirewallRuleName([int]$Port) { return "Quick LAN Share (port $Port)" }
 
 function Test-FirewallRule([int]$Port) {
-    try { return [bool](Get-NetFirewallRule -DisplayName (Get-FirewallRuleName $Port) -ErrorAction Stop | Where-Object { $_.Enabled -eq 'True' }) } catch { return $false }
+    try { return [bool](Get-NetFirewallRule -DisplayName (Get-FirewallRuleName $Port) -ErrorAction Stop | Where-Object { $_.Enabled -eq 'True' }) } catch { return $false }  # deliberate: no rule by that name (the usual case) means not open
 }
 
 function Add-FirewallRule([int]$Port) {
