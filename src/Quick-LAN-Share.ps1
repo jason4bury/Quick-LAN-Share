@@ -35,7 +35,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Quick LAN Share v<version>".
 $script:AppName     = 'Quick LAN Share'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for sharing folders as a simple web page on the home network'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Quick-LAN-Share'
@@ -1702,63 +1702,117 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
-Quick LAN Share lets the phones, tablets and other computers on your home network get files from this PC. Pick the folders to share and press Start sharing. On a phone or tablet, scan the QR code with the camera; on a computer, type the address into the web browser (or type the address into the web browser) and a simple page of the folders opens. Tap a file to open it (pictures, videos, music and PDFs open on the phone) or press Download to save it.
+=== Getting started
+## What it does
+Quick LAN Share lets the phones, tablets and other computers on your home network get files from this PC. Pick the folders to share and press Start sharing. On a phone or tablet, scan the QR code with the camera; on a computer, type the address into the web browser, and a simple page of the folders opens. Tap a file to open it (pictures, videos, music and PDFs open on the phone) or press Download to save it.
 Nothing needs installing on the other device, and nothing is uploaded to the internet: the files go straight from the PC to the device over your home network.
-
-WHAT'S SHARED
+## What's shared
 Only the folders on the Shared folders list, and everything in them, including folders inside them. Hidden and system files are left out. Sharing is read-only: nothing on the PC can be changed, added or deleted from the page.
-Add folder... adds one; Remove folder takes the selected one off the list (the folder itself isn't touched). Name on the page is what the other devices see, so a folder can be shown as "Holiday photos" instead of its real name. Open folder opens the selected folder in File Explorer.
+- Add folder... adds one; Remove folder takes the selected one off the list (the folder itself isn't touched).
+- Name on the page is what the other devices see, so a folder can be shown as "Holiday photos" instead of its real name.
+- Open folder opens the selected folder in File Explorer.
+## Who can open the page
+Only devices on your home network: the PC doesn't answer anything from the internet.
+- Ask for a PIN on the other device adds a PIN that has to be typed on the other device first (once per visit). Type your own PIN of 4 to 8 digits, or press New PIN for a random 4-digit one. After five wrong PINs a device has to wait ten minutes.
+- Sharing stops when you press Stop sharing or close the app. Stop by itself stops it after the time you pick.
 
-WHO CAN OPEN THE PAGE
-Only devices on your home network: the PC doesn't answer anything from the internet. Ask for a PIN on the other device adds a PIN that has to be typed on the other device first (once per visit). Type your own PIN of 4 to 8 digits, or press New PIN for a random 4-digit one. After five wrong PINs a device has to wait ten minutes.
-Sharing stops when you press Stop sharing or close the app. Stop by itself stops it after the time you pick.
-
-THE PAGE WON'T OPEN ON THE OTHER DEVICE?
+=== On the other device
+## The page on the other device
+- Find in this folder narrows the list as you type.
+- A-Z, Newest and Biggest sort it. In folders with pictures, Pictures shows them as tiles.
+- Videos and music play in the device's web browser and can be skipped through.
+- Download saves the file to the device's Downloads folder.
+## The page won't open?
 The phone, tablet or computer must be on the same home network as this PC (not on mobile data, and not on a guest Wi-Fi). A VPN on either one can also keep it out.
-The first time you share, Windows may ask whether Windows PowerShell can use the network: tick Private networks and press Allow.
-Windows only lets other devices in on networks it calls Private. The Network line shows what Windows calls yours; if it says Public, change it in Settings > Network & internet > (your Wi-Fi or Ethernet) > Network profile type > Private network.
-Let devices through the firewall adds a Windows Firewall rule for the port on private networks (Windows asks for permission once). It's only needed if the page still doesn't open.
-If another security program runs the firewall instead of Windows (ESET, Norton, Bitdefender, Kaspersky and others), the Windows rule does nothing: add a rule in that program instead that allows incoming TCP on the port shown under Options (8090 to start with), ideally only from your local network. In ESET: press F5 for Advanced setup, then Network access protection > Firewall > Rules > Edit > Add.
-The page's address uses the PC's address on your network. If you have more than one network (such as Wi-Fi and a cable, or a VPN), pick the right one in the Address box. Copy address copies the page's address, so you can paste it into a message or another device.
+- The first time you share, Windows may ask whether Windows PowerShell can use the network: tick Private networks and press Allow.
+- Windows only lets other devices in on networks it calls Private. The Network line shows what Windows calls yours; if it says Public, change it in Settings > Network & internet > (your Wi-Fi or Ethernet) > Network profile type > Private network.
+- Let devices through the firewall adds a Windows Firewall rule for the port on private networks (Windows asks for permission once). It's only needed if the page still doesn't open.
+- If another security program runs the firewall instead of Windows (ESET, Norton, Bitdefender, Kaspersky and others), the Windows rule does nothing: add a rule in that program instead that allows incoming TCP on the port shown under Options (8090 to start with), ideally only from your local network. In ESET: press F5 for Advanced setup, then Network access protection > Firewall > Rules > Edit > Add.
+- The page's address uses the PC's address on your network. If you have more than one network (such as Wi-Fi and a cable, or a VPN), pick the right one in the Address box. Copy address copies the page's address, so you can paste it into a message or another device.
 
-THE PAGE ON THE OTHER DEVICE
-Find in this folder narrows the list as you type. A-Z, Newest and Biggest sort it. In folders with pictures, Pictures shows them as tiles.
-Videos and music play in the device's web browser and can be skipped through. Download saves the file to the device's Downloads folder.
-
-ACTIVITY
+=== More
+## Activity
 The Activity list shows which device opened the page and what it downloaded. Downloads are also kept in activity.log. Clear list empties the Activity list on the screen; activity.log is kept.
-
-SETTINGS
+## Settings
 Settings has this app's own look (Light, Dark or the same as Windows; used from the next start). Everything else is on the main window and is saved as you change it.
-
-WHERE YOUR SETTINGS ARE KEPT
+## Where your settings are kept
 %APPDATA%\Quick LAN Share holds settings.json (the folder list, port, PIN and options), activity.log and the app's log. About shows the full path.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="720" Height="660" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="21" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $tb = $w.FindName('HelpText')
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        if ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($line -cmatch '^[A-Z][A-Z '',?]+$') { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
